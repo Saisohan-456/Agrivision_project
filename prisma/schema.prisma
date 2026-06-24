@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String?
+  email         String        @unique
+  passwordHash  String?
+  googleId      String?
+  role          String        @default("FARMER")
+  farmLocations FarmLocation[]
+  chatHistory   ChatHistory[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model FarmLocation {
+  id               String   @id @default(cuid())
+  name             String
+  latitude         Float
+  longitude        Float
+  district         String
+  state            String
+  soilType         String
+  irrigationSource String
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([district, state])
+}
+
+model WeatherData {
+  id              String   @id @default(cuid())
+  latitude        Float
+  longitude       Float
+  temperature     Float
+  humidity        Float
+  windSpeed       Float
+  rainfall        Float
+  uvIndex         Float
+  condition       String
+  forecast        String
+  recommendations String
+  alerts          String
+  createdAt       DateTime @default(now())
+
+  @@index([latitude, longitude])
+}
+
+model CropRecommendation {
+  id               String   @id @default(cuid())
+  crop             String
+  localName        String
+  season           String
+  suitabilityScore Int
+  expectedYield    String
+  expectedProfit   Int
+  marketDemand     String
+  riskLevel        String
+  waterNeed        String
+  explanation      String
+  district         String
+  state            String
+  createdAt        DateTime @default(now())
+
+  @@index([crop, district, season])
+}
+
+model PestReport {
+  id                  String   @id @default(cuid())
+  crop                String
+  pestName            String
+  localName           String
+  scientificName      String
+  diseaseName         String
+  confidenceScore     Float
+  severityLevel       String
+  symptoms            String
+  causes              String
+  spreadInformation   String
+  treatments          String
+  preventiveMeasures  String
+  confidenceBreakdown String
+  createdAt           DateTime @default(now())
+
+  @@index([crop, severityLevel])
+}
+
+model QualityReport {
+  id                  String   @id @default(cuid())
+  produce             String
+  grade               String
+  qualityScore        Int
+  freshnessScore      Int
+  colorScore          Int
+  defectScore         Int
+  diseaseSigns        String
+  marketValueEstimate Float
+  priceMultiplier     Float
+  confidenceBreakdown String
+  createdAt           DateTime @default(now())
+
+  @@index([produce, grade])
+}
+
+model MarketPrice {
+  id          String   @id @default(cuid())
+  crop        String
+  mandi       String
+  district    String
+  msp         Int
+  marketPrice Int
+  trend       String
+  demand      String
+  history     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([crop, mandi, district])
+  @@index([crop, district])
+}
+
+model ChatHistory {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  language  String
+  metadata  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
